@@ -1,0 +1,20 @@
+{
+  "name": "yazyki-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Языки каждый день — английский и китайский",
+  "scripts": {
+    "build:web": "node scripts/build-web.mjs",
+    "sync": "npm run build:web && npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor-community/text-to-speech": "^8.0.2",
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/cli": "^9.1.1",
+    "@capacitor/clipboard": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/local-notifications": "^9.0.0",
+    "@fontsource/nunito": "^5.3.1"
+  }
+}

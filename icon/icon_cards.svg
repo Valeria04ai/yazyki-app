@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Вариант A «Карточки»: колода из двух языков — английская «A» и китайский «文» -->
+  <rect width="1024" height="1024" fill="#2b44ff"/>
+  <circle cx="512" cy="512" r="430" fill="#3651ff"/>
+  <g transform="translate(640 410) rotate(10)">
+    <rect x="-200" y="-260" width="400" height="520" rx="62" fill="#1a2bb5" transform="translate(0 22)"/>
+    <rect x="-200" y="-260" width="400" height="520" rx="62" fill="#ffc928"/>
+  </g>
+  <g fill="none" stroke="#141a3a" stroke-width="46" stroke-linecap="round" stroke-linejoin="round" transform="translate(680 365) rotate(10) scale(.85)">
+    <path d="M0 -175 L8 -128"/>
+    <path d="M-135 -82 L135 -82"/>
+    <path d="M92 -52 Q45 70 -130 160"/>
+    <path d="M-92 -52 Q-40 70 140 160"/>
+  </g>
+  <g transform="translate(380 630) rotate(-10)">
+    <rect x="-180" y="-230" width="360" height="460" rx="58" fill="#1a2bb5" transform="translate(0 24)"/>
+    <rect x="-180" y="-230" width="360" height="460" rx="58" fill="#ffffff"/>
+    <g fill="none" stroke="#2b44ff" stroke-width="60" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-115 150 L0 -145 L115 150"/>
+      <path d="M-66 54 L66 54"/>
+    </g>
+  </g>
+</svg>
