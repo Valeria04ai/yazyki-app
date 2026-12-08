@@ -1,17 +1,25 @@
 # Builds the signed Android APK.
-# - push a tag like v1.1  -> builds and attaches Yazyki-v1.1.apk to a GitHub Release
-# - "Run workflow" button  -> builds and keeps the APK as a workflow artifact
+# - push a tag like v1.1                    -> builds and attaches Yazyki-v1.1.apk to a GitHub Release
+# - "Run workflow" with version, e.g. v1.1   -> same: creates the tag and the release itself
+# - "Run workflow" with an empty version     -> builds and keeps the APK as a workflow artifact
 # Needs two repository secrets: KEYSTORE_BASE64 (release.jks, base64) and KEYSTORE_PASSWORD.
 name: Android APK
 on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, e.g. v1.1 (leave empty for a test build)'
+        required: false
+        default: ''
 permissions:
   contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -39,7 +47,7 @@ jobs:
         env:
           YAZYKI_KEYSTORE_PROPS: ${{ runner.temp }}/keystore.properties
           VERSION_CODE: ${{ github.run_number }}0
-          VERSION_NAME: ${{ github.ref_type == 'tag' && github.ref_name || format('dev-{0}', github.run_number) }}
+          VERSION_NAME: ${{ github.ref_type == 'tag' && github.ref_name || inputs.version || format('dev-{0}', github.run_number) }}
         run: |
           cd android
           chmod +x gradlew
@@ -50,7 +58,13 @@ jobs:
           name: Yazyki-apk
           path: Yazyki-*.apk
       - name: Publish release
-        if: github.ref_type == 'tag'
+        if: env.RELEASE_TAG != ''
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: Языки ${{ env.RELEASE_TAG }}
+          target_commitish: ${{ github.sha }}
+          body: |
+            Установка: скачайте APK на телефон и откройте файл. Если телефон спросит, разрешите установку из этого источника.
+            Обновление ставится поверх прежней версии, прогресс сохраняется.
           files: Yazyki-*.apk
