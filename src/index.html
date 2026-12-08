@@ -223,6 +223,24 @@ details.rulebox{margin:0 0 10px;border:2px solid var(--line);border-radius:14px;
 .wact{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .wact .spk{margin:0}
 .wact .go{width:auto;margin:0;padding:10px 16px;font-size:16px;min-height:44px}
+.tl{display:flex;align-items:center;gap:12px}
+.tl{flex:1 1 auto;min-width:0}
+.tl h1{min-width:0}
+@media(max-width:560px){.top{padding-top:14px}.top .wrap{flex-wrap:wrap;row-gap:12px}.tl{flex:1 1 100%}.chips{flex:1 1 100%;justify-content:space-between;align-items:center}}
+.menu-btn{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.16);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:0}
+.menu-btn i{display:block;width:20px;height:2.5px;border-radius:2px;background:#fff}
+.menu-btn:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.scrim{position:fixed;inset:0;background:rgba(10,15,40,.45);z-index:39;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;left:0;bottom:0;width:min(360px,88vw);background:var(--bg);color:var(--ink);z-index:40;transform:translateX(-104%);transition:transform .25s ease;overflow-y:auto;box-shadow:6px 0 30px rgba(10,15,40,.25);padding:0 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.drawer.open{transform:none}
+.dhead{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:14px 0 8px;z-index:1;border-bottom:1px solid var(--line)}
+.dhead b{font-size:22px;font-weight:900}
+.dhead .wx{position:static}
+.drawer h3{font-size:15px;font-weight:900;color:var(--soft);margin:18px 0 4px}
+.drawer .row{padding:6px 0}
+.dver{margin-top:22px!important}
+@media(prefers-reduced-motion:reduce){.drawer,.scrim{transition:none}}
 .tp.snd{width:100%;margin-top:12px;min-height:0}
 .cmp{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 14px;min-height:44px;font-weight:800;font-size:17px;margin:0 4px}
 .cmp b{font-size:22px}
@@ -231,9 +249,35 @@ details.rulebox{margin:0 0 10px;border:2px solid var(--line);border-radius:14px;
 </style>
 </head>
 <body>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Меню" aria-hidden="true">
+  <div class="dhead"><b>Меню</b><button class="wx" id="drawerX" aria-label="Закрыть меню">×</button></div>
+  <h3>Обучение</h3>
+  <div class="row"><span>Новых слов за урок</span><div class="seg" id="setNew"></div></div>
+  <div class="row"><span>Повторений за урок</span><div class="seg" id="setLim"></div></div>
+  <div class="row"><span>Запоминание</span><div class="seg" id="setRet"></div></div>
+  <p class="note" style="margin:0 0 8px">Интервалы считает алгоритм FSRS: у каждого слова своя «прочность памяти», и повторение приходит, когда вероятность вспомнить падает до выбранного уровня. Выше процент — чаще повторения.</p>
+  <h3>Звук</h3>
+  <div class="row"><span>Скорость озвучки</span><div class="seg" id="setRate"></div></div>
+  <div class="row" id="voiceRow"><span>Голос</span><div class="seg" id="setVoice"></div></div>
+  <div class="row"><button class="spk" id="sndTest" style="margin:0">Проверить звук</button></div>
+  <p class="note" id="sndInfo" style="margin:0 0 8px"></p>
+  <div class="hide" id="remSec">
+  <h3>Напоминания</h3>
+  <div class="row" id="remRow"><span>Напоминание</span><div class="seg" id="setRem"></div></div>
+  <p class="note" id="remNote" style="margin:0 0 8px"></p>
+  </div>
+  <h3>Прогресс</h3>
+  <p class="note" id="logN" style="margin:0 0 8px"></p>
+  <div class="row"><span>Резервная копия</span><div class="bk"><button class="spk" id="bkCopy" style="margin:0">Скопировать прогресс</button><button class="slow" id="bkOpen" style="margin:0">Восстановить</button></div></div>
+  <div id="bkBox" class="hide"><textarea id="bkTxt" rows="5" placeholder="Вставьте сюда скопированный прогресс" aria-label="Текст резервной копии"></textarea><button class="go alt" id="bkLoad" style="margin:8px 0">Загрузить прогресс</button></div>
+  <p class="note" id="bkNote" style="margin:0 0 8px">Копия — это текст со всем прогрессом обоих языков. Сохраните его в заметках или отправьте себе.</p>
+  <div class="row"><button class="lnk" id="reset">Сбросить прогресс</button><span class="note" id="saveNote"></span></div>
+  <p class="note dver">«Языки каждый день» · версия 1.1</p>
+</aside>
 <main id="home">
   <header class="top"><div class="wrap">
-    <h1 id="ttl">Английский<br>каждый день</h1>
+    <div class="tl"><button class="menu-btn" id="menuBtn" aria-label="Открыть меню" aria-controls="drawer" aria-expanded="false"><i></i><i></i><i></i></button><h1 id="ttl">Английский<br>каждый день</h1></div>
     <div class="chips"><div class="lsw" id="langSw" role="group" aria-label="Язык"><button data-l="en">English</button><button data-l="zh" lang="zh">中文</button></div><span class="chip" id="streak">0 дней</span></div>
   </div></header>
   <div class="wrap">
@@ -276,24 +320,6 @@ details.rulebox{margin:0 0 10px;border:2px solid var(--line);border-radius:14px;
     <h2>Последние 4 недели</h2>
     <div class="cal" id="cal"></div>
     <p class="note">Каждый квадрат — день. Чем темнее, тем больше вы позанимались.</p>
-    <details>
-      <summary>Настройки</summary>
-      <div class="row"><span>Новых слов за урок</span><div class="seg" id="setNew"></div></div>
-      <div class="row"><span>Скорость озвучки</span><div class="seg" id="setRate"></div></div>
-      <div class="row"><span>Запоминание</span><div class="seg" id="setRet"></div></div>
-      <p class="note" style="margin:0 0 8px">Интервалы считает алгоритм FSRS: у каждого слова своя «прочность памяти», и повторение приходит, когда вероятность вспомнить падает до выбранного уровня. Выше процент — чаще повторения.</p>
-      <div class="row" id="voiceRow"><span>Голос</span><div class="seg" id="setVoice"></div></div>
-      <div class="row"><button class="spk" id="sndTest" style="margin:0">Проверить звук</button></div>
-      <p class="note" id="sndInfo" style="margin:0 0 8px"></p>
-      <div class="row hide" id="remRow"><span>Напоминание</span><div class="seg" id="setRem"></div></div>
-      <p class="note hide" id="remNote" style="margin:0 0 8px"></p>
-      <div class="row"><span>Повторений за урок</span><div class="seg" id="setLim"></div></div>
-      <p class="note" id="logN" style="margin:0 0 8px"></p>
-      <div class="row"><span>Резервная копия</span><div class="bk"><button class="spk" id="bkCopy" style="margin:0">Скопировать прогресс</button><button class="slow" id="bkOpen" style="margin:0">Восстановить</button></div></div>
-      <div id="bkBox" class="hide"><textarea id="bkTxt" rows="5" placeholder="Вставьте сюда скопированный прогресс" aria-label="Текст резервной копии"></textarea><button class="go alt" id="bkLoad" style="margin:8px 0">Загрузить прогресс</button></div>
-      <p class="note" id="bkNote" style="margin:0 0 8px">Копия — это текст со всем прогрессом обоих языков. Сохраните его в заметках или отправьте себе.</p>
-      <div class="row"><button class="lnk" id="reset">Сбросить прогресс</button><span class="note" id="saveNote"></span></div>
-    </details>
   </div>
 </main>
 
@@ -1089,7 +1115,7 @@ function renderHome(){
   sndReport();
   if (NTTS) $('voiceRow').classList.add('hide');
   if (CAP) $('saveNote').textContent = 'Прогресс хранится на этом телефоне — время от времени делайте резервную копию.';
-  if (LN) { $('remRow').classList.remove('hide'); $('remNote').classList.remove('hide');
+  if (LN) { $('remSec').classList.remove('hide');
     $('setRem').innerHTML = [['off','Выкл'],['9:00','9:00'],['13:00','13:00'],['20:00','20:00']].map(([v,l])=>'<button data-v="'+v+'" class="'+((S.set.remind||'off')===v?'on':'')+'" style="padding:0 8px">'+l+'</button>').join(''); }
   $('setLim').innerHTML = [12,20,30].map(v=>'<button data-v="'+v+'" class="'+((S.set.revLim||12)===v?'on':'')+'">'+v+'</button>').join('');
   { const nl = (S.log||[]).length + ((S.zh||{}).log||[]).length; $('logN').textContent = 'В журнале ответов: ' + nl + '. Он копится для будущей подстройки FSRS лично под вас.'; }
@@ -1105,6 +1131,12 @@ $('tones').addEventListener('click', e => { const b = e.target.closest('.tn'); i
 $('sndStart').addEventListener('click', () => startSnd());
 $('setVoice').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; S.set.voice=b.dataset.v; phoneBroken={}; save(); renderHome(); say(ZH() ? '你好！你好吗？' : 'Hello! How are you?'); setTimeout(sndReport, 2000); });
 $('sndTest').addEventListener('click', () => { phoneBroken = {}; say(ZH() ? '你好！这是声音测试。' : 'Hello! This is a sound test.'); sndReport(); setTimeout(sndReport, 800); setTimeout(sndReport, 2500); });
+function openDrawer(){ $('drawer').classList.add('open'); $('scrim').classList.add('on'); $('drawer').setAttribute('aria-hidden','false'); $('menuBtn').setAttribute('aria-expanded','true'); sndReport(); setTimeout(() => $('drawerX').focus(), 50); }
+function closeDrawer(){ if (!$('drawer').classList.contains('open')) return false; $('drawer').classList.remove('open'); $('scrim').classList.remove('on'); $('drawer').setAttribute('aria-hidden','true'); $('menuBtn').setAttribute('aria-expanded','false'); $('menuBtn').focus(); return true; }
+$('menuBtn').addEventListener('click', openDrawer);
+$('drawerX').addEventListener('click', closeDrawer);
+$('scrim').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
 $('setRem').addEventListener('click', e => { const b=e.target.closest('button'); if(!b) return; S.set.remind=b.dataset.v; save(); renderHome(); applyReminder(); });
 async function applyReminder(){
   if (!LN) return;
@@ -3272,6 +3304,7 @@ function rPopClose(){ const w = $('wpop'); if (w) w.classList.add('hide'); }
 $('wClose').addEventListener('click', rPopClose);
 if (NAPP) {
   NAPP.addListener('backButton', () => {
+    if (closeDrawer()) return;
     if (!$('wpop').classList.contains('hide')) return rPopClose();
     if (!$('lesson').classList.contains('hide')) return goHome();
     NAPP.exitApp();
