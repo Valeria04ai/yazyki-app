@@ -19,3 +19,8 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# LiteRT-LM (on-device AI): its native code calls these classes by name, so R8 must not rename or remove them.
+-keep class com.google.ai.edge.litertlm.** { *; }
+-keepclassmembers class * implements com.google.ai.edge.litertlm.MessageCallback { *; }
+-keep class com.yazyki.app.TutorPlugin { *; }

@@ -241,6 +241,21 @@ details.rulebox{margin:0 0 10px;border:2px solid var(--line);border-radius:14px;
 .drawer .row{padding:6px 0}
 .dver{margin-top:22px!important}
 @media(prefers-reduced-motion:reduce){.drawer,.scrim{transition:none}}
+.aicard{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;box-shadow:0 4px 0 var(--line)}
+.aicard>b{font-size:17px;font-weight:900}
+.aiscn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.aiscn .tp{min-height:64px;box-shadow:0 3px 0 var(--line)}
+.aibar{display:flex;gap:10px;align-items:flex-end}
+.aibar textarea{flex:1;min-height:48px;max-height:120px;resize:none;font:600 17px/1.4 Nunito,system-ui,sans-serif;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.aibar textarea:focus{outline:none;border-color:var(--blue)}
+.aibar button{flex:none;width:52px;height:52px;border:0;border-radius:16px;background:var(--blue);color:#fff;display:grid;place-items:center}
+.aibar button svg{width:24px;height:24px}
+.aibar button[disabled]{opacity:.45}
+.aichk{margin-top:6px;font-size:14px;font-weight:700;opacity:.9}
+.aichk.ok{color:#d9ffe6}
+.aichk.fix{background:var(--sun);color:#1a1a1a;border-radius:10px;padding:6px 10px;opacity:1}
+.aiwhy{font-weight:600;margin-top:2px}
+.aitr{margin-top:6px;min-height:34px;font-size:13px}
 .tp.snd{width:100%;margin-top:12px;min-height:0}
 .cmp{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:6px 14px;min-height:44px;font-weight:800;font-size:17px;margin:0 4px}
 .cmp b{font-size:22px}
@@ -273,7 +288,7 @@ details.rulebox{margin:0 0 10px;border:2px solid var(--line);border-radius:14px;
   <div id="bkBox" class="hide"><textarea id="bkTxt" rows="5" placeholder="Вставьте сюда скопированный прогресс" aria-label="Текст резервной копии"></textarea><button class="go alt" id="bkLoad" style="margin:8px 0">Загрузить прогресс</button></div>
   <p class="note" id="bkNote" style="margin:0 0 8px">Копия — это текст со всем прогрессом обоих языков. Сохраните его в заметках или отправьте себе.</p>
   <div class="row"><button class="lnk" id="reset">Сбросить прогресс</button><span class="note" id="saveNote"></span></div>
-  <p class="note dver">«Языки каждый день» · версия 1.1</p>
+  <p class="note dver">«Языки каждый день» · версия 1.2</p>
 </aside>
 <main id="home">
   <header class="top"><div class="wrap">
@@ -305,6 +320,9 @@ details.rulebox{margin:0 0 10px;border:2px solid var(--line);border-radius:14px;
     <h2>Чтение и аудирование</h2>
     <p class="note" style="margin:-4px 0 10px">Короткие тексты из слов приложения. Нажмите на любое слово, чтобы увидеть перевод, послушайте текст и ответьте на вопросы.</p>
     <div class="tps" id="texts"></div>
+    <h2>Собеседник ИИ</h2>
+    <p class="note" style="margin:-4px 0 10px">Свободный разговор: вы пишете, собеседник отвечает просто и под ваш уровень, а под вашей фразой появляется исправление ошибок.</p>
+    <div class="aicard" id="aiCard"></div>
     <h2>Мини-диалоги</h2>
     <p class="note" style="margin:-4px 0 4px">Короткие сценки из жизни: читайте реплику собеседника и выбирайте, что ответить.</p>
     <button class="ch ear" id="earT" aria-pressed="false"></button>
@@ -336,6 +354,7 @@ details.rulebox{margin:0 0 10px;border:2px solid var(--line);border-radius:14px;
   </div>
   <div class="foot" id="foot"><div class="wrap">
     <p class="fb" id="fb"></p><p class="fbt" id="fbt"></p>
+    <div class="aibar hide" id="aiBar"><textarea id="aiIn" rows="1" placeholder="Напишите сообщение…" aria-label="Ваше сообщение"></textarea><button id="aiSend" aria-label="Отправить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20.5 21 12 3 3.5l2.2 7L15 12l-9.8 1.5z" fill="currentColor"/></svg></button></div>
     <button class="go" id="next">Проверить</button>
   </div></div>
 </main>
@@ -1110,6 +1129,7 @@ function renderHome(){
   renderDlgs();
   renderGram();
   renderTexts();
+  renderAI();
   $('setNew').innerHTML = [3,5,8].map(v=>'<button data-v="'+v+'" class="'+(S.set.newPer===v?'on':'')+'">'+v+'</button>').join('');
   $('setVoice').innerHTML = [['auto','Авто'],['phone','Телефон'],['claude','Claude']].map(([v,l])=>'<button data-v="'+v+'" class="'+((S.set.voice||'auto')===v?'on':'')+'" style="padding:0 10px">'+l+'</button>').join('');
   sndReport();
@@ -1422,7 +1442,7 @@ function finish(){
   $('next').textContent = 'На главную'; $('next').disabled = false;
   cur = {k:'done'};
 }
-function goHome(){ rPopClose(); MODE = null; dEnd = false; $('lesson').classList.add('hide'); $('home').classList.remove('hide'); renderHome(); window.scrollTo(0,0); }
+function goHome(){ rPopClose(); aiLeave(); MODE = null; dEnd = false; $('lesson').classList.add('hide'); $('home').classList.remove('hide'); renderHome(); window.scrollTo(0,0); }
 $('next').addEventListener('click', () => {
   if (MODE === 'dlg') return dNext();
   if (MODE === 'snd') return sNext();
@@ -1437,7 +1457,7 @@ $('next').addEventListener('click', () => {
 $('quit').addEventListener('click', goHome);
 $('start').addEventListener('click', () => startLesson());
 document.addEventListener('keydown', e => {
-  if ($('lesson').classList.contains('hide')) return;
+  if ($('lesson').classList.contains('hide') || MODE === 'ai') return;
   if (e.key === 'Escape' && !$('wpop').classList.contains('hide')) { rPopClose(); return; }
   if (e.key === 'Enter' && document.activeElement && document.activeElement.classList.contains('tw')) { e.preventDefault(); document.activeElement.click(); return; }
   if (e.key === 'Enter') { e.preventDefault(); $('next').click(); return; }
@@ -3302,6 +3322,134 @@ function rPop(g){
 }
 function rPopClose(){ const w = $('wpop'); if (w) w.classList.add('hide'); }
 $('wClose').addEventListener('click', rPopClose);
+/* ---- AI conversation partner (Android app: on-device model) ---- */
+const TUTOR = NP('Tutor');
+const AISCN = {"en": [{"id": "cafe", "title": "В кафе", "name": "Sam", "role": "a waiter in a small cafe", "open": "Hi! Welcome to our cafe. What would you like to drink?"}, {"id": "meet", "title": "Знакомство", "name": "Alex", "role": "a friendly person at a party who has just met the student", "open": "Hi! I'm Alex. I don't think we've met. What's your name?"}, {"id": "hotel", "title": "В отеле", "name": "Emma", "role": "a receptionist at a hotel", "open": "Good evening! Welcome to the Grand Hotel. Do you have a booking?"}, {"id": "free", "title": "Свободная тема", "name": "Kate", "role": "the student's friend who likes to chat about everyday life", "open": "Hey! How was your day today?"}], "zh": [{"id": "cafe", "title": "В кафе", "name": "李娜", "role": "在咖啡馆工作的服务员", "open": "你好！欢迎光临！你想喝什么？"}, {"id": "meet", "title": "Знакомство", "name": "王明", "role": "在聚会上刚认识学生的朋友", "open": "你好！我叫王明。你叫什么名字？"}, {"id": "hotel", "title": "В отеле", "name": "小张", "role": "酒店的前台", "open": "晚上好！欢迎来到北京饭店。您有预订吗？"}, {"id": "free", "title": "Свободная тема", "name": "小美", "role": "学生的好朋友，喜欢聊天", "open": "你好！你今天怎么样？"}]};
+const AICHECK = {"en": {"sys": "You check one English sentence written by a Russian beginner in a chat.\nOnly real grammar or word mistakes count. Short, informal or simple sentences are fine. Punctuation, capital letters and greetings are fine. If a native speaker would accept the sentence, answer exactly: OK\nIf there is a real mistake, answer in two lines:\nFIX: <the corrected sentence, keep the learner's meaning>\nWHY: <one short simple explanation in Russian>", "shots": [["user", "Hi! I want tea, please."], ["model", "OK"], ["user", "She have two cats."], ["model", "FIX: She has two cats.\nWHY: С she/he/it глагол have превращается в has."], ["user", "thanks, see you"], ["model", "OK"], ["user", "Yesterday I go to school."], ["model", "FIX: Yesterday I went to school.\nWHY: Yesterday — прошлое время, нужно went."]]}, "zh": {"sys": "You check one Chinese sentence written by a Russian beginner in a chat.\nOnly real grammar or word mistakes count. Short, informal or simple sentences are fine. Punctuation and greetings are fine. If a native speaker would accept the sentence, answer exactly: OK\nIf there is a real mistake, answer in two lines:\nFIX: <the corrected sentence, keep the learner's meaning>\nWHY: <one short simple explanation in Russian>", "shots": [["user", "你好！我要一杯茶。"], ["model", "OK"], ["user", "我有二个哥哥。"], ["model", "FIX: 我有两个哥哥。\nWHY: Перед счётным словом говорят 两, а не 二."], ["user", "谢谢！"], ["model", "OK"], ["user", "我是很累。"], ["model", "FIX: 我很累。\nWHY: Перед прилагательным 是 не нужен."]]}};
+const GB = b => (b / 1e9).toFixed(1).replace('.', ',') + ' ГБ';
+let AI = {status: null, dl: null, busy: false, loaded: false, scn: null, hist: [], seq: 0};
+const aiSys = c => ZH()
+  ? '你是' + c.name + '，' + c.role + '。你在和一个刚开始学中文的俄罗斯学生聊天。只用很简单的中文（HSK1-2）。每次回答一到两句短句，然后问一个简单的问题。不要纠正错误，不要重复学生的话。'
+  : 'You are ' + c.name + ', ' + c.role + '. You are talking with a Russian student who is a beginner in English (A1-A2). Use only simple words. Answer in 1-2 short sentences, then ask one simple question. Do not correct mistakes. Do not repeat the student\'s words.';
+async function aiRefresh(){ if (!TUTOR) return; try { AI.status = await TUTOR.status(); } catch(e) { AI.status = null; } renderAI(); }
+function renderAI(){
+  const box = $('aiCard'); if (!box) return;
+  if (!TUTOR) { box.innerHTML = '<p class="note" style="margin:0">Доступно в приложении «Языки» для Android: модель ИИ работает прямо на телефоне, бесплатно и без интернета.</p>'; return; }
+  const st = AI.status;
+  if (!st) { box.innerHTML = '<p class="note" style="margin:0">Проверяю модель…</p>'; aiRefresh(); return; }
+  if (AI.dl || st.downloading) {
+    const got = AI.dl ? AI.dl.received : st.partial, pct = Math.min(100, got / st.total * 100);
+    box.innerHTML = '<b>Скачиваю модель ИИ</b><div class="bar" style="margin:10px 0 6px"><i style="width:' + pct.toFixed(1) + '%"></i></div><p class="note" style="margin:0 0 10px">' + GB(got) + ' из ' + GB(st.total) + ' · не закрывайте приложение, экран не погаснет</p><button class="slow" id="aiCancel">Отменить</button>';
+    $('aiCancel').onclick = () => TUTOR.cancelDownload();
+    return;
+  }
+  if (!st.downloaded) {
+    const need = st.total - st.partial, low = st.freeBytes < need + 3e8;
+    box.innerHTML = '<b>Скачайте модель ИИ один раз</b><p class="note" style="margin:6px 0 10px">Собеседник работает прямо на телефоне: бесплатно, без регистрации и без интернета. Модель Qwen весит ' + GB(st.total) + ' — лучше скачивать по Wi-Fi.' + (st.partial ? ' Уже скачано ' + GB(st.partial) + '.' : '') + '</p>' +
+      (low ? '<p class="note" style="color:var(--bad);margin:0 0 10px">Не хватает места: свободно ' + GB(st.freeBytes) + ', нужно ' + GB(need) + '.</p>' : '') +
+      '<button class="go" id="aiDl" style="margin:0"' + (low ? ' disabled' : '') + '>' + (st.partial ? 'Продолжить загрузку' : 'Скачать модель') + '</button>' + (AI.err ? '<p class="note" style="color:var(--bad);margin:8px 0 0">' + esc(AI.err) + '</p>' : '');
+    $('aiDl').onclick = async () => { AI.err = ''; AI.dl = {received: st.partial}; renderAI(); try { await TUTOR.download(); } catch(e) { AI.dl = null; AI.err = 'Не удалось начать загрузку.'; renderAI(); } };
+    return;
+  }
+  box.innerHTML = '<b>С кем поговорим?</b><div class="aiscn">' + AISCN[LANG].map(c => '<button class="tp" data-c="' + c.id + '"><b>' + esc(c.title) + '</b><span class="n"' + (ZH() ? ' lang="zh"' : '') + '>' + esc(c.name) + '</span></button>').join('') + '</div>' +
+    '<p class="note" style="margin:10px 0 0">Модель скачана (' + GB(st.total) + '). <button class="lnk" id="aiDel" style="padding:0;min-height:0;color:var(--soft)">Удалить, чтобы освободить место</button></p>';
+  box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => aiStart(b.dataset.c));
+  let arm = 0; $('aiDel').onclick = async () => { if (Date.now() - arm > 4000) { arm = Date.now(); $('aiDel').textContent = 'Нажмите ещё раз, чтобы удалить модель'; return; } await TUTOR.deleteModel(); AI.loaded = false; aiRefresh(); };
+}
+if (TUTOR) {
+  TUTOR.addListener('downloadProgress', e => { AI.dl = e; if (!$('home').classList.contains('hide')) renderAI(); });
+  TUTOR.addListener('downloadDone', () => { AI.dl = null; aiRefresh(); });
+  TUTOR.addListener('downloadError', e => { AI.dl = null; AI.err = e.cancelled ? '' : 'Загрузка прервалась (' + (e.error || 'ошибка сети') + '). Нажмите «Продолжить загрузку» — она начнётся с того же места.'; aiRefresh(); });
+  TUTOR.addListener('partial', e => { const el = document.querySelector('[data-gen="' + e.id + '"] .ait'); if (el) { el.textContent = aiClean(e.text); toBottom(); } });
+}
+const aiClean = t => String(t).replace(/^\s*(Sam|Alex|Emma|Kate|李娜|王明|小张|小美)\s*[:：]\s*/, '').trim();
+function aiBubble(who, text, extra){
+  const el = document.createElement('div');
+  el.className = 'msg ' + (who === 'me' ? 'me' : 'a');
+  el.innerHTML = (who === 'me' ? '' : '<button class="say" aria-label="Послушать">' + SPK + '</button>') + '<div class="bub"><div class="ait' + (ZH() ? ' hz' : '') + '"' + (ZH() ? ' lang="zh"' : '') + '></div>' + (extra || '') + '</div>';
+  el.querySelector('.ait').textContent = text;
+  const sp = el.querySelector('.say'); if (sp) sp.onclick = () => say(el.querySelector('.ait').textContent);
+  $('chat').appendChild(el);
+  return el;
+}
+async function aiStart(id){
+  const c = AISCN[LANG].find(x => x.id === id); if (!c) return;
+  MODE = 'ai'; AI.scn = c; AI.hist = [{role: 'model', text: c.open}]; AI.busy = false;
+  $('home').classList.add('hide'); $('lesson').classList.remove('hide');
+  $('lTopic').textContent = 'Собеседник ИИ · ' + c.title; $('lBar').style.width = '0%'; $('lXp').textContent = '';
+  $('stage').innerHTML = '<p class="note" style="margin:0 0 10px">Пишите на ' + (ZH() ? 'китайском (можно пиньинем)' : 'английском') + ' простыми фразами. Под вашей фразой появится проверка — это подсказка ИИ, она может ошибаться.</p><div class="chat" id="chat"></div><p class="note" id="aiState" style="margin:12px 0 0"></p>';
+  ['fb', 'fbt', 'next'].forEach(x => $(x).classList.add('hide')); $('aiBar').classList.remove('hide'); $('foot').className = 'foot';
+  aiPartnerBubble(c.open); say(c.open);
+  $('aiIn').value = ''; aiLock(true);
+  if (!AI.loaded) {
+    $('aiState').textContent = 'Собеседник просыпается… При первом запуске это занимает до минуты.';
+    try { await TUTOR.load(); AI.loaded = true; $('aiState').textContent = ''; }
+    catch(e) { $('aiState').textContent = 'Не удалось запустить модель: ' + ((e && e.message) || e) + '. Попробуйте закрыть и снова открыть приложение.'; return; }
+  }
+  aiLock(false); $('aiIn').focus();
+}
+function aiPartnerBubble(text, id){
+  const el = aiBubble('a', text, '<div class="ru hide"></div><button class="slow aitr">Перевод</button>');
+  if (id) el.dataset.gen = id;
+  const btn = el.querySelector('.aitr'), ru = el.querySelector('.ru');
+  btn.onclick = async () => {
+    if (!ru.classList.contains('hide')) { ru.classList.add('hide'); btn.textContent = 'Перевод'; return; }
+    if (!ru.textContent) {
+      if (AI.busy || !AI.loaded) return;
+      AI.busy = true; btn.textContent = 'Перевожу…';
+      try { const r = await TUTOR.generate({system: 'Translate the text into Russian. Answer with the translation only.', messages: [], prompt: el.querySelector('.ait').textContent, temperature: 0, topK: 1}); ru.textContent = r.text; }
+      catch(e) { ru.textContent = 'Не получилось перевести.'; }
+      AI.busy = false;
+    }
+    ru.classList.remove('hide'); btn.textContent = 'Скрыть перевод';
+  };
+  return el;
+}
+function aiLock(on){ AI.busy = on; $('aiSend').disabled = on; $('aiIn').disabled = on && !AI.loaded; }
+function aiParseCheck(t){
+  t = String(t).trim();
+  if (/^OK\b/i.test(t)) return {ok: true};
+  const fix = (t.match(/FIX:\s*(.+)/) || [])[1], why = (t.match(/WHY:\s*([\s\S]+)/) || [])[1];
+  return fix ? {ok: false, fix: fix.trim(), why: (why || '').split('\n')[0].trim()} : {ok: true};
+}
+async function aiSend(){
+  const text = $('aiIn').value.trim();
+  if (!text || AI.busy || !AI.loaded) return;
+  $('aiIn').value = ''; aiGrow();
+  const mine = aiBubble('me', text, '<div class="aichk">проверяю…</div>');
+  addXP(3); save();
+  const prior = AI.hist.slice(-12);
+  AI.hist.push({role: 'user', text});
+  aiLock(true);
+  const id = 'g' + (++AI.seq);
+  const bub = aiPartnerBubble('…', id);
+  toBottom();
+  try {
+    const r = await TUTOR.generate({system: aiSys(AI.scn), messages: prior, prompt: text, temperature: 0.7, topK: 40, stream: true, id});
+    const reply = aiClean(r.text) || '…';
+    bub.querySelector('.ait').textContent = reply; delete bub.dataset.gen;
+    AI.hist.push({role: 'model', text: reply});
+    say(reply);
+  } catch(e) { bub.querySelector('.ait').textContent = 'Не получилось ответить: ' + ((e && e.message) || e); }
+  const chk = mine.querySelector('.aichk');
+  try {
+    const ck = AICHECK[LANG];
+    const r = await TUTOR.generate({system: ck.sys, messages: ck.shots.map(([role, t]) => ({role, text: t})), prompt: text, temperature: 0, topK: 1});
+    const v = aiParseCheck(r.text);
+    if (v.ok) { chk.className = 'aichk ok'; chk.textContent = '✓ Без ошибок'; }
+    else { chk.className = 'aichk fix'; chk.innerHTML = '<b>Лучше так:</b> <span class="aifx"></span><div class="aiwhy"></div>'; chk.querySelector('.aifx').textContent = v.fix; chk.querySelector('.aiwhy').textContent = v.why; }
+  } catch(e) { chk.textContent = ''; }
+  aiLock(false); toBottom(); $('aiIn').focus();
+}
+function aiGrow(){ const t = $('aiIn'); t.style.height = 'auto'; t.style.height = Math.min(120, t.scrollHeight) + 'px'; }
+function aiLeave(){
+  if (MODE !== 'ai') return;
+  if (TUTOR && AI.busy) TUTOR.stop().catch(() => {});
+  ['fb', 'fbt', 'next'].forEach(x => $(x).classList.remove('hide')); $('aiBar').classList.add('hide');
+}
+$('aiSend').addEventListener('click', aiSend);
+$('aiIn').addEventListener('input', aiGrow);
+$('aiIn').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); aiSend(); } });
 if (NAPP) {
   NAPP.addListener('backButton', () => {
     if (closeDrawer()) return;

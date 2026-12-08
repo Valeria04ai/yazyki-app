@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(TutorPlugin.class); // on-device AI conversation partner
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }
